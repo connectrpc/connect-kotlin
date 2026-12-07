@@ -17,7 +17,9 @@ $(error "Unable to determine protoc version")
 endif
 GRADLE_ARGS ?=
 PROTOC := $(BIN)/protoc
-CONNECT_CONFORMANCE := $(BIN)/connectconformance
+# Set CONNECT_CONFORMANCE to the path of an existing conformance runner to use
+# it instead of the pinned release, which is then not downloaded.
+CONNECT_CONFORMANCE ?= $(BIN)/connectconformance
 CONNECT_CONFORMANCE_ARGS ?= -v --mode client --trace
 CONFORMANCE_CLIENT ?= google-java
 CONFORMANCE_SUITE ?= unary
@@ -92,6 +94,7 @@ $(PROTOC): $(PROTOC_DOWNLOAD)
 	unzip -DD -o -q $(PROTOC_DOWNLOAD) -d $(dir $(BIN)) bin/protoc
 	chmod u+w $@
 
+ifeq ($(origin CONNECT_CONFORMANCE),file)
 CONNECT_CONFORMANCE_DOWNLOAD := $(CACHE)/connect-conformance-$(CONFORMANCE_VERSION).tgz
 $(CONNECT_CONFORMANCE_DOWNLOAD):
 	@if ! command -v curl >/dev/null 2>/dev/null; then echo "error: curl must be installed" >&2; exit 1; fi
@@ -106,6 +109,7 @@ $(CONNECT_CONFORMANCE): $(CONNECT_CONFORMANCE_DOWNLOAD)
 	@mkdir -p $(BIN)
 	tar -x -z -f $(CONNECT_CONFORMANCE_DOWNLOAD) -O connectconformance > $@
 	@chmod +x $@
+endif
 
 .PHONY: generate
 generate: $(PROTOC) buildplugin generateconformance generateexamples ## Generate proto files for the entire project.
