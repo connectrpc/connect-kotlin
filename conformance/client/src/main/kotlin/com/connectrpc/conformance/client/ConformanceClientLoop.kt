@@ -64,7 +64,7 @@ class ConformanceClientLoop(
             }
             if (result is ClientCompatResponse.Result.ResponseResult && result.response.error != null) {
                 verbose.verbosity(2) {
-                    val ex = result.response.error!!
+                    val ex = result.response.error
                     println("RPC failed with code ${ex.code} for test ${req.testName}:")
                     indent().println(ex.stackTraceToString())
                 }
