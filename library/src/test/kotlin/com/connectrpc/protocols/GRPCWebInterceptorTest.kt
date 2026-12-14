@@ -552,7 +552,7 @@ class GRPCWebInterceptorTest {
         assertThat(result).isOfAnyClassIn(StreamResult.Complete::class.java)
         val completion = result as StreamResult.Complete
         assertThat(completion.cause!!.code).isEqualTo(Code.RESOURCE_EXHAUSTED)
-        assertThat(completion.cause!!.message).isEqualTo("no more resources!")
+        assertThat(completion.cause.message).isEqualTo("no more resources!")
     }
 
     @Test
@@ -605,7 +605,7 @@ class GRPCWebInterceptorTest {
         assertThat(result).isOfAnyClassIn(StreamResult.Complete::class.java)
         val completion = result as StreamResult.Complete
         assertThat(completion.cause!!.code).isEqualTo(Code.FAILED_PRECONDITION)
-        assertThat(completion.cause!!.message).isEqualTo("error")
+        assertThat(completion.cause.message).isEqualTo("error")
         assertThat(completion.trailers["x-custom-trailer"]).containsExactly("bing")
     }
 

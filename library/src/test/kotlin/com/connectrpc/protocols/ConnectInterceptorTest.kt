@@ -306,8 +306,8 @@ class ConnectInterceptorTest {
             ),
         )
         assertThat(response.cause!!.code).isEqualTo(Code.RESOURCE_EXHAUSTED)
-        assertThat(response.cause!!.message).isEqualTo("no more resources!")
-        val connectErrorDetail = response.cause!!.details.singleOrNull()!!
+        assertThat(response.cause.message).isEqualTo("no more resources!")
+        val connectErrorDetail = response.cause.details.singleOrNull()!!
         assertThat(connectErrorDetail.type).isEqualTo("type")
         assertThat(connectErrorDetail.payload).isEqualTo("value".encodeUtf8())
     }
