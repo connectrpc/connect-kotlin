@@ -10,7 +10,7 @@ BIN := .tmp/bin
 CACHE := .tmp/cache
 LICENSE_HEADER_YEAR_RANGE := 2022-2026
 LICENSE_HEADER_VERSION := v1.66.1
-CONFORMANCE_VERSION := v1.0.7
+CONFORMANCE_VERSION := v1.0.8
 PROTOC_VERSION ?= $(shell yq '.versions.protobuf' gradle/libs.versions.toml | cut -d'.' -f2-)
 ifeq ($(PROTOC_VERSION),)
 $(error "Unable to determine protoc version")
@@ -62,7 +62,7 @@ runconformancecase: generate $(CONNECT_CONFORMANCE) ## Run a single conformance 
 	./gradlew $(GRADLE_ARGS) conformance:client:$(CONFORMANCE_CLIENT):installDist
 	$(CONNECT_CONFORMANCE) $(CONNECT_CONFORMANCE_ARGS) \
 		--conf conformance/client/$(CONFORMANCE_CONFIG_PREFIX)-$(CONFORMANCE_SUITE)-config.yaml \
-		--known-failing @conformance/client/known-failing-$(CONFORMANCE_SUITE)-cases.txt -- \
+		--known-failing @conformance/client/$(CONFORMANCE_CONFIG_PREFIX)-known-failing-$(CONFORMANCE_SUITE)-cases.txt -- \
 		conformance/client/$(CONFORMANCE_CLIENT)/build/install/$(CONFORMANCE_CLIENT)/bin/$(CONFORMANCE_CLIENT) \
 		$(if $(CONFORMANCE_STYLE),--style $(CONFORMANCE_STYLE))
 
