@@ -1,0 +1,8 @@
+# Bug: a content-type with parameters is rejected.
+Connect JSON Content-Type Parameter Responses/**/server-stream/charset-utf-8
+Connect JSON Content-Type Parameter Responses/**/server-stream/charset-utf-8-quoted
+Connect JSON Content-Type Parameter Responses/**/server-stream/charset-utf-8-uppercase
+Connect JSON Content-Type Parameter Responses/**/server-stream/charset-utf-8-with-unknown-parameter
+Connect JSON Content-Type Parameter Responses/**/server-stream/unknown-parameter
+Connect JSON Content-Type Parameter Responses/**/server-stream/unknown-parameter-then-charset-utf-8
+Connect Proto Content-Type Parameter Responses/**/server-stream/unknown-parameter
