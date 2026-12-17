@@ -1,9 +1,2 @@
 # Bug: a content-type with parameters is rejected.
 Connect Proto Content-Type Parameter Responses/**/unary/unknown-parameter
-
-# Bug: a "%" in grpc-message that doesn't start a valid percent-encoded
-# byte is dropped, together with the characters after it.
-gRPC Status Message/**/invalid-escape
-gRPC Status Message/**/unescaped-percent
-gRPC-Web Status Message/**/invalid-escape
-gRPC-Web Status Message/**/unescaped-percent

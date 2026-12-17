@@ -132,4 +132,32 @@ class GRPCErrorDetailParserTest {
         assertThat(completion.errorDetails).isEmpty()
         verifyNoInteractions(errorDetailParser)
     }
+
+    @Test
+    fun messagePercentDecoding() {
+        val cases = mapOf(
+            "str" to "str",
+            "100%25" to "100%",
+            "%E2%82%AC%e2%82%ac" to "\u20AC\u20AC",
+            "%zz" to "%zz",
+            "%4" to "%4",
+            "%" to "%",
+            "quota 100% used" to "quota 100% used",
+            "100%%25" to "100%%",
+            "%4g%41" to "%4gA",
+            "caf\u00E9 %41" to "caf\u00E9 A",
+        )
+        val parser = GRPCCompletionParser(errorDetailParser)
+        for ((encoded, expected) in cases) {
+            val completion = parser.parse(
+                headers = emptyMap(),
+                hasBody = false,
+                trailers = mapOf(
+                    GRPC_STATUS_TRAILER to listOf("${Code.UNAVAILABLE.value}"),
+                    GRPC_MESSAGE_TRAILER to listOf(encoded),
+                ),
+            )
+            assertThat(completion.message).describedAs(encoded).isEqualTo(expected)
+        }
+    }
 }
