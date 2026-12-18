@@ -128,16 +128,16 @@ internal class ConnectInterceptor(
                     message = Buffer()
                 } else {
                     message = responseBody
+                    val canonicalContentType = canonicalizeContentType(contentType)
                     val isValidContentType =
-                        (serializationStrategy.serializationName() == "json" && contentTypeIsJSON(contentType)) ||
-                            contentType == "application/" + serializationStrategy.serializationName()
+                        canonicalContentType == canonicalizeContentType("application/" + serializationStrategy.serializationName())
                     if (isValidContentType) {
                         exception = null
                     } else {
                         // If content-type looks like it could be an RPC server's response, consider
                         // this an internal error. Otherwise, we infer a code from the HTTP status,
                         // which means a code of UNKNOWN since HTTP status is 200.
-                        val code = if (contentType.startsWith("application/")) Code.INTERNAL_ERROR else Code.UNKNOWN
+                        val code = if (canonicalContentType.startsWith("application/")) Code.INTERNAL_ERROR else Code.UNKNOWN
                         exception = ConnectException(
                             code = code,
                             message = "unexpected content-type: $contentType",
@@ -190,12 +190,14 @@ internal class ConnectInterceptor(
                     onHeaders = { result ->
                         responseHeaders = result.headers
                         val contentType = responseHeaders[CONTENT_TYPE]?.first() ?: ""
-                        val isValidContentType = contentType == "application/connect+" + serializationStrategy.serializationName()
+                        val canonicalContentType = canonicalizeContentType(contentType)
+                        val isValidContentType = canonicalContentType ==
+                            canonicalizeContentType("application/connect+" + serializationStrategy.serializationName())
                         if (!isValidContentType) {
                             // If content-type looks like it could be an RPC server's response, consider
                             // this an internal error. Otherwise, we infer a code from the HTTP status,
                             // which means a code of UNKNOWN since HTTP status is 200.
-                            val code = if (contentType.startsWith("application/connect+")) Code.INTERNAL_ERROR else Code.UNKNOWN
+                            val code = if (canonicalContentType.startsWith("application/connect+")) Code.INTERNAL_ERROR else Code.UNKNOWN
                             StreamResult.Complete(
                                 ConnectException(
                                     code = code,

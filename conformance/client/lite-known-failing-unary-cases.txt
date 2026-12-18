@@ -1,2 +1,0 @@
-# Bug: a content-type with parameters is rejected.
-Connect Proto Content-Type Parameter Responses/**/unary/unknown-parameter

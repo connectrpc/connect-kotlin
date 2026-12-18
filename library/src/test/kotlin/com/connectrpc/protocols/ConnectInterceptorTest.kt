@@ -512,6 +512,26 @@ class ConnectInterceptorTest {
     }
 
     @Test
+    fun streamingResponseHeadersMixedCaseSerializationName() {
+        whenever(serializationStrategy.serializationName()).thenReturn("Encoding_Type")
+        val config = ProtocolClientConfig(
+            host = "https://connectrpc.com",
+            serializationStrategy = serializationStrategy,
+            compressionPools = emptyList(),
+        )
+        val connectInterceptor = ConnectInterceptor(config)
+        val streamFunction = connectInterceptor.streamFunction()
+
+        val result = streamFunction.streamResultFunction(
+            StreamResult.Headers(
+                headers = mapOf(CONTENT_TYPE to listOf("application/connect+Encoding_Type")),
+            ),
+        )
+
+        assertThat(result).isInstanceOf(StreamResult.Headers::class.java)
+    }
+
+    @Test
     fun uncompressedStreamingResponseMessage() {
         val config = ProtocolClientConfig(
             host = "https://connectrpc.com",
