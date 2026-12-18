@@ -99,37 +99,37 @@ internal class GRPCCompletionParser(
     //
     // 	https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md#responses
     // 	https://datatracker.ietf.org/doc/html/rfc3986#section-2.1
+    //
+    // A "%" that doesn't start a valid escape is left as-is, matching connect-go.
     private fun grpcPercentDecode(encoded: String): String {
-        for ((index, character) in encoded.withIndex()) {
-            if (character == '%' && index + 2 < encoded.length) {
-                return grpcPercentDecodeSlow(encoded, index)
-            }
+        if (encoded.indexOf('%') < 0) {
+            return encoded
         }
-        return encoded
-    }
-
-    private fun grpcPercentDecodeSlow(str: String, offset: Int): String {
-        val encoded = str.encodeUtf8()
         val buffer = Buffer()
-        try {
-            buffer.write(encoded.substring(0, offset))
-            var i = offset
-            while (i < encoded.size) {
-                val character = encoded[i].toInt().toChar()
-                if (character != '%' || i + 2 > encoded.size) {
-                    buffer.writeByte(character.code)
-                    i++
+        var literalStart = 0
+        var index = 0
+        while (index < encoded.length) {
+            if (encoded[index] == '%' && index + 2 < encoded.length) {
+                val high = hexValue(encoded[index + 1])
+                val low = hexValue(encoded[index + 2])
+                if (high >= 0 && low >= 0) {
+                    buffer.writeUtf8(encoded, literalStart, index)
+                    buffer.writeByte(high shl 4 or low)
+                    index += 3
+                    literalStart = index
                     continue
                 }
-                val parsed = encoded.substring(i + 1, i + 3).utf8().toUIntOrNull(16)
-                if (parsed != null) {
-                    buffer.writeByte(parsed.toInt())
-                }
-                i += 3
             }
-            return buffer.readUtf8()
-        } catch (e: Throwable) {
-            throw e
+            index++
         }
+        buffer.writeUtf8(encoded, literalStart, encoded.length)
+        return buffer.readUtf8()
+    }
+
+    private fun hexValue(character: Char): Int = when (character) {
+        in '0'..'9' -> character - '0'
+        in 'a'..'f' -> character - 'a' + 10
+        in 'A'..'F' -> character - 'A' + 10
+        else -> -1
     }
 }
