@@ -23,11 +23,10 @@ import com.google.protobuf.MessageLite
 import okio.ByteString
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
-import kotlin.reflect.full.isSubclassOf
 
 internal object JavaLiteErrorParser : ErrorDetailParser {
     override fun <E : Any> unpack(any: AnyError, clazz: KClass<E>): E? {
-        if (!clazz.isSubclassOf(MessageLite::class)) {
+        if (!MessageLite::class.java.isAssignableFrom(clazz.java)) {
             throw RuntimeException("class ${clazz.qualifiedName} does not extend MessageLite")
         }
         @Suppress("UNCHECKED_CAST") // we just checked above, so it's safe

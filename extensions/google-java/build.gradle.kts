@@ -29,7 +29,6 @@ dependencies {
     api(libs.protobuf.java)
     api(libs.protobuf.kotlin)
     api(libs.protobuf.java.util)
-    implementation(libs.kotlin.reflect)
 }
 
 mavenPublishing {

@@ -22,7 +22,7 @@ dependencies {
     api(libs.okio.core)
     api(libs.ktor.http)
 
-    implementation(libs.moshiKotlin)
+    implementation(libs.moshi)
 
     ksp(libs.moshiKotlinCodegen)
 }
