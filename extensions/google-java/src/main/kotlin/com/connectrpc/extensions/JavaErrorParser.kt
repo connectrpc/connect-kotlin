@@ -23,11 +23,10 @@ import com.google.protobuf.Message
 import okio.ByteString
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
-import kotlin.reflect.full.isSubclassOf
 
 internal object JavaErrorParser : ErrorDetailParser {
     override fun <E : Any> unpack(any: AnyError, clazz: KClass<E>): E? {
-        if (!clazz.isSubclassOf(Message::class)) {
+        if (!Message::class.java.isAssignableFrom(clazz.java)) {
             throw RuntimeException("class ${clazz.qualifiedName} does not extend Message")
         }
         @Suppress("UNCHECKED_CAST") // we just checked above, so it's safe

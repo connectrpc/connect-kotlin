@@ -21,7 +21,6 @@ import com.connectrpc.SerializationStrategy
 import com.google.protobuf.Message
 import com.google.protobuf.TypeRegistry
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSubclassOf
 
 /**
  * The Google Java JSON serialization strategy.
@@ -34,7 +33,7 @@ class GoogleJavaJSONStrategy(
     }
 
     override fun <E : Any> codec(clazz: KClass<E>): Codec<E> {
-        if (!clazz.isSubclassOf(Message::class)) {
+        if (!Message::class.java.isAssignableFrom(clazz.java)) {
             throw RuntimeException("class ${clazz.qualifiedName} does not extend Message")
         }
         @Suppress("UNCHECKED_CAST") // we just checked above, so it's safe
