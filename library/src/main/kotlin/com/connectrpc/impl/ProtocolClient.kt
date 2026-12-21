@@ -310,10 +310,15 @@ class ProtocolClient(
                     // treat headers as empty. This is a no-op if we did correctly receive
                     // them already.
                     responseHeaders.complete(emptyMap())
+                    val message: Output
                     try {
-                        val message = responseCodec.deserialize(
-                            streamResult.message,
-                        )
+                        message = responseCodec.deserialize(streamResult.message)
+                    } catch (ex: Throwable) {
+                        timeoutRef.load()?.cancel()
+                        complete(asConnectException(ex, Code.INTERNAL_ERROR))
+                        return@httpStream
+                    }
+                    try {
                         channel.send(message)
                     } catch (ex: Throwable) {
                         var connEx = asConnectException(ex)
