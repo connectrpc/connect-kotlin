@@ -21,7 +21,6 @@ import com.connectrpc.SerializationStrategy
 import com.google.protobuf.ExtensionRegistryLite
 import com.google.protobuf.MessageLite
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSubclassOf
 
 /**
  * The Google Java-lite Protobuf serialization strategy.
@@ -34,7 +33,7 @@ class GoogleJavaLiteProtobufStrategy(
     }
 
     override fun <E : Any> codec(clazz: KClass<E>): Codec<E> {
-        if (!clazz.isSubclassOf(MessageLite::class)) {
+        if (!MessageLite::class.java.isAssignableFrom(clazz.java)) {
             throw RuntimeException("class ${clazz.qualifiedName} does not extend MessageLite")
         }
         @Suppress("UNCHECKED_CAST") // we just checked above, so it's safe
