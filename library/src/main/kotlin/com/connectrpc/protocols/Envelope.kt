@@ -84,7 +84,15 @@ class Envelope {
                             message = "stream message was compressed but no known encoding",
                         )
                     }
-                    compressionPool.decompress(message)
+                    try {
+                        compressionPool.decompress(message)
+                    } catch (e: Exception) {
+                        throw ConnectException(
+                            code = Code.INTERNAL_ERROR,
+                            message = "failed to decompress stream message: ${e.message}",
+                            exception = e,
+                        )
+                    }
                 }
 
                 else -> {
